@@ -1,0 +1,31 @@
+<section class="savings-section" id="ahorros">
+  <div class="section-heading"><div><h2>Metas de ahorro</h2><p class="muted">Definí tus objetivos y registrá los aportes que decidís reservar.</p></div><span class="subtle">{{ savings_goals|length }} {{ "meta" if savings_goals|length == 1 else "metas" }}</span></div>
+  <div class="card">
+    <h3>Nueva meta</h3>
+    <form class="goal-form" method="post" action="{{ url_for('create_goal') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="token" value="{{ goal_token }}">
+      <label for="goal-title">Nombre<input id="goal-title" name="title" maxlength="80" placeholder="Ej. Fondo de emergencia" required></label>
+      <label for="goal-target">Objetivo en ARS<input id="goal-target" name="target" type="number" min="0.01" max="100000000" step="0.01" placeholder="100000" required></label>
+      <label for="goal-date">Fecha objetivo (opcional)<input id="goal-date" name="deadline" type="date"></label>
+      <button type="submit">Crear meta</button>
+    </form>
+    <p class="subtle goal-note">Los aportes son registros simulados que se guardan localmente. Cada aporte requiere tu confirmación y no mueve dinero.</p>
+  </div>
+  {% if savings_goals %}
+  <div class="budget-grid savings-grid">
+    {% for goal in savings_goals %}
+    <article class="card savings-card">
+      <div class="section-heading"><div><h3>{{ goal.title }}</h3>{% if goal.deadline %}<span class="subtle">Fecha objetivo {{ goal.deadline }}</span>{% endif %}</div><span class="budget-state {{ 'ok' if goal.remaining == 0 else 'no-data' }}">{{ 'Meta alcanzada' if goal.remaining == 0 else 'En progreso' }}</span></div>
+      <div class="budget-numbers"><div><span>Ahorro registrado</span><strong>{{ goal.saved|money }}</strong></div><div><span>Objetivo</span><strong>{{ goal.target_cents|money }}</strong></div></div>
+      <div class="budget-progress"><progress max="100" value="{{ [goal.percent,100]|min }}" aria-label="Progreso de {{ goal.title }}"></progress><strong>{{ '%.1f'|format(goal.percent)|replace('.', ',') }} %</strong></div>
+      <p class="budget-remaining">Falta ahorrar <strong>{{ goal.remaining|money }}</strong></p>
+      <form class="contribution-form" method="post" action="{{ url_for('contribute', goal_id=goal.goal_id) }}">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="token" value="{{ goal.contribution_token }}">
+        <label for="aporte-{{ goal.goal_id }}">Aporte en ARS</label><div><input id="aporte-{{ goal.goal_id }}" name="amount" type="number" min="0.01" max="100000000" step="0.01" placeholder="20000" required><button type="submit" class="secondary small-button">Registrar aporte</button></div>
+      </form>
+      <details class="contribution-history"><summary>Historial de aportes ({{ goal.contributions|length }})</summary>{% if goal.contributions %}<ul>{% for item in goal.contributions %}<li><span>{{ item.recorded_at[:10] }} UTC</span><strong>{{ item.cents|money }}</strong></li>{% endfor %}</ul>{% else %}<p class="empty">Sin aportes registrados.</p>{% endif %}</details>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

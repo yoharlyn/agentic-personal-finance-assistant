@@ -1,0 +1,36 @@
+<section id="presupuesto" class="tracking-section">
+  <div class="section-heading"><h2>Seguimiento de presupuestos</h2><a class="secondary-link" href="{{ url_for('budgets') }}">Gestionar presupuestos</a></div>
+  {% if alerts %}
+  <div class="alerts-panel" aria-label="Alertas de presupuesto">
+    <h3>Alertas de presupuesto <span class="alert-count">{{ alerts|length }}</span></h3>
+    {% for item in alerts %}
+    <article class="budget-alert {{ item.status }}">
+      <span class="alert-symbol" aria-hidden="true">!</span>
+      <div><strong>{{ item.category }} · {{ item.month }}</strong>
+      {% if item.status == 'near' %}<p>Se alcanzó el {{ '%.1f'|format(item.percent)|replace('.', ',') }} % del límite. Quedan {{ item.remaining|money }} disponibles.</p>
+      {% elif item.status == 'reached' %}<p>Alcanzaste el límite mensual de {{ item.cents|money }}.</p>
+      {% else %}<p>Superaste el límite mensual por {{ (-item.remaining)|money }}.</p>{% endif %}</div>
+    </article>
+    {% endfor %}
+  </div>
+  {% elif limits %}<p class="subtle">No hay alertas en los movimientos cargados.</p>{% endif %}
+  {% if limits %}
+  <div class="budget-grid">
+    {% for item in limits %}
+    <article class="card budget-card {{ item.status }}">
+      <div class="section-heading"><div><h3>{{ item.category }}</h3><span class="subtle">{{ item.month }}</span></div>
+        <span class="budget-state {{ item.status }}">{{ {'no-data':'Sin movimientos', 'ok':'Dentro del límite', 'near':'Cerca del límite', 'reached':'Límite alcanzado', 'exceeded':'Límite superado'}[item.status] }}</span>
+      </div>
+      <div class="budget-numbers"><div><span>Límite aprobado</span><strong>{{ item.cents|money }}</strong></div><div><span>Gastado</span><strong>{{ item.spent|money if item.spent is not none else '—' }}</strong></div></div>
+      {% if item.percent is not none %}
+      <div class="budget-progress"><progress max="100" value="{{ [item.percent, 100]|min }}" aria-label="Porcentaje del presupuesto utilizado"></progress><strong>{{ '%.1f'|format(item.percent)|replace('.', ',') }} %</strong></div>
+      <p class="budget-remaining">{{ 'Disponible' if item.remaining >= 0 else 'Exceso' }} <strong>{{ (item.remaining|abs)|money }}</strong></p>
+      {% else %}<p class="muted budget-remaining">Importá los movimientos de {{ item.month }} para calcular el consumo.</p>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  <p class="subtle">Las alertas se calculan al importar o corregir movimientos: desde el 80 % del límite, al alcanzarlo y al superarlo.</p>
+  {% else %}
+  <div class="card"><p class="empty">Los límites que apruebes aparecerán aquí con su consumo y saldo disponible.</p></div>
+  {% endif %}
+</section>

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <div><p class="eyebrow">Presupuesto personal</p><h1>Entendé tus gastos.<br>Decidí cómo administrarlos.</h1><p class="lead">Analizá los movimientos de una billetera ficticia, compará tus gastos y seguí tus metas con ayuda de IA.</p></div>
+  <div class="hero-side"><span class="hero-icon">↗</span><strong>Vos tenés el control</strong><p>Las sugerencias requieren tu aprobación. Los límites se guardan en este prototipo local.</p></div>
+</section>
+<nav class="section-links" aria-label="Secciones"><a href="#cargar">Importar</a><a href="#presupuesto">Presupuestos</a><a href="#dashboard">Dashboard</a><a href="#inteligencia">Inteligencia financiera</a><a href="#ahorros">Metas de ahorro</a></nav>
+<section class="card upload" id="cargar">
+  <h2>Importar movimientos</h2>
+  <p>Archivo CSV UTF-8 de movimientos simulados con tipo opcional (ingreso/egreso). Hasta 5.000 registros y 2 MB. Cada archivo reemplaza la fotografía de los meses que incluye.</p>
+  <form method="post" action="{{ url_for('analyze_upload') }}" enctype="multipart/form-data" class="upload-form">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label for="csv">Seleccionar archivo CSV</label><input id="csv" type="file" name="csv" accept=".csv,text/csv">
+    <div class="form-actions"><button>Analizar movimientos</button><button type="submit" class="secondary" name="demo" value="1">Usar datos de ejemplo</button><button type="submit" class="secondary" name="demo" value="followup">Cargar ejemplo de diciembre</button><button type="submit" class="secondary" name="demo" value="advanced">Cargar ejemplo de enero</button><button type="submit" class="secondary" name="demo" value="balance">Cargar ejemplo con ingresos</button></div>
+  </form>
+  <div class="format"><code>fecha,descripcion,importe</code><br><code>2026-11-03,Delivery de pizza,24000.00</code><br><code>fecha,descripcion,importe,tipo</code><br><code>2027-02-01,Sueldo mensual,600000.00,ingreso</code></div>
+  <p class="subtle demo-help">Para probar las alertas, cargá los datos de octubre y noviembre, aprobá las recomendaciones y luego cargá diciembre. Enero incluye un gasto de ocio atípico para probar la detección.</p>
+</section>
+{% include 'tracking.html' %}
+{% include 'dashboard.html' %}
+{% include 'insights.html' %}
+{% include 'savings.html' %}
+{% include 'history.html' %}
+{% endblock %}

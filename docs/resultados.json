@@ -1,0 +1,567 @@
+{
+  "finance_demo": {
+    "balance": {
+      "expenses": 42000000,
+      "income": 65000000,
+      "balance": 23000000,
+      "savings_capacity": 23000000,
+      "savings_rate": 35.38461538461539
+    },
+    "scenario": {
+      "items": [
+        {
+          "category": "Supermercado",
+          "original": 16000000,
+          "percent": 0.0,
+          "saved": 0,
+          "simulated": 16000000
+        },
+        {
+          "category": "Servicios",
+          "original": 8500000,
+          "percent": 0.0,
+          "saved": 0,
+          "simulated": 8500000
+        },
+        {
+          "category": "Delivery",
+          "original": 8000000,
+          "percent": 20.0,
+          "saved": 1600000,
+          "simulated": 6400000
+        },
+        {
+          "category": "Transporte",
+          "original": 4000000,
+          "percent": 0.0,
+          "saved": 0,
+          "simulated": 4000000
+        },
+        {
+          "category": "Ocio",
+          "original": 3500000,
+          "percent": 10.0,
+          "saved": 350000,
+          "simulated": 3150000
+        },
+        {
+          "category": "Salud",
+          "original": 2000000,
+          "percent": 0.0,
+          "saved": 0,
+          "simulated": 2000000
+        }
+      ],
+      "original": 42000000,
+      "simulated": 40050000,
+      "saved": 1950000,
+      "income": 65000000,
+      "balance_before": 23000000,
+      "balance_after": 24950000
+    },
+    "assistant_answer": "En 2027-02, tus ingresos fueron $ 650.000,00, tus egresos $ 420.000,00, tu balance $ 230.000,00 y tu capacidad potencial de ahorro $ 230.000,00."
+  },
+  "python": "3.11.15",
+  "scikit_learn": "1.4.2",
+  "platform": "arm64",
+  "model": {
+    "train_rows": 288,
+    "test_rows": 144,
+    "train_merchants": 24,
+    "test_merchants": 18,
+    "accuracy": 0.8888888888888888,
+    "macro_f1": 0.9212121212121213,
+    "coverage": 0.9166666666666666,
+    "classification_report": {
+      "Delivery": {
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.8,
+        "support": 24.0
+      },
+      "Supermercado": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 24.0
+      },
+      "Transporte": {
+        "precision": 0.8,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.7272727272727273,
+        "support": 24.0
+      },
+      "Servicios": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 24.0
+      },
+      "Ocio": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 24.0
+      },
+      "Salud": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 24.0
+      },
+      "micro avg": {
+        "precision": 0.9696969696969697,
+        "recall": 0.8888888888888888,
+        "f1-score": 0.927536231884058,
+        "support": 144.0
+      },
+      "macro avg": {
+        "precision": 0.9666666666666667,
+        "recall": 0.8888888888888888,
+        "f1-score": 0.9212121212121213,
+        "support": 144.0
+      },
+      "weighted avg": {
+        "precision": 0.9666666666666666,
+        "recall": 0.8888888888888888,
+        "f1-score": 0.9212121212121213,
+        "support": 144.0
+      }
+    },
+    "labels": [
+      "Delivery",
+      "Supermercado",
+      "Transporte",
+      "Servicios",
+      "Ocio",
+      "Salud",
+      "Sin clasificar"
+    ],
+    "confusion_matrix": [
+      [
+        16,
+        0,
+        4,
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        0,
+        24,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        16,
+        0,
+        0,
+        0,
+        8
+      ],
+      [
+        0,
+        0,
+        0,
+        24,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        24,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        24,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "training_ms": 6.65,
+  "latency_ms": {
+    "repetitions": 30,
+    "median": 0.66,
+    "p95": 0.99
+  },
+  "followup_demo": {
+    "dashboard": {
+      "months": [
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "month": "2026-12",
+      "total": 43700000,
+      "count": 24,
+      "unknown_count": 0,
+      "corrected_count": 0,
+      "distribution": [
+        {
+          "category": "Supermercado",
+          "cents": 17200000,
+          "share": 39.359267734553775
+        },
+        {
+          "category": "Servicios",
+          "cents": 8800000,
+          "share": 20.137299771167047
+        },
+        {
+          "category": "Delivery",
+          "cents": 6500000,
+          "share": 14.874141876430206
+        },
+        {
+          "category": "Ocio",
+          "cents": 5200000,
+          "share": 11.899313501144166
+        },
+        {
+          "category": "Transporte",
+          "cents": 3800000,
+          "share": 8.695652173913043
+        },
+        {
+          "category": "Salud",
+          "cents": 2200000,
+          "share": 5.034324942791762
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-10",
+          "total": 42600000,
+          "height": 87.83505154639175
+        },
+        {
+          "month": "2026-11",
+          "total": 48500000,
+          "height": 100.0
+        },
+        {
+          "month": "2026-12",
+          "total": 43700000,
+          "height": 90.10309278350516
+        }
+      ],
+      "batch": "followup",
+      "cashflow": {
+        "expenses": 43700000,
+        "income": null,
+        "balance": null,
+        "savings_capacity": null,
+        "savings_rate": null
+      }
+    },
+    "tracking": [
+      {
+        "category": "Delivery",
+        "month": "2026-12",
+        "cents": 7680000,
+        "spent": 6500000,
+        "remaining": 1180000,
+        "percent": 84.63541666666667,
+        "status": "near"
+      },
+      {
+        "category": "Ocio",
+        "month": "2026-12",
+        "cents": 4480000,
+        "spent": 5200000,
+        "remaining": -720000,
+        "percent": 116.07142857142857,
+        "status": "exceeded"
+      }
+    ]
+  },
+  "advanced_demo": {
+    "december_forecast": {
+      "month": "2026-12",
+      "cutoff": "2026-12-18",
+      "minimum": "2026-12-18",
+      "maximum": "2026-12-31",
+      "elapsed": 18,
+      "days": 31,
+      "observed": 43700000,
+      "available": true,
+      "categories": [
+        {
+          "category": "Supermercado",
+          "observed": 17200000,
+          "projected": 28622291
+        },
+        {
+          "category": "Servicios",
+          "observed": 8800000,
+          "projected": 14643963
+        },
+        {
+          "category": "Delivery",
+          "observed": 6500000,
+          "projected": 10816563
+        },
+        {
+          "category": "Ocio",
+          "observed": 5200000,
+          "projected": 8653251
+        },
+        {
+          "category": "Transporte",
+          "observed": 3800000,
+          "projected": 6323529
+        },
+        {
+          "category": "Salud",
+          "observed": 2200000,
+          "projected": 3660991
+        }
+      ],
+      "complete": false,
+      "projected": 72720588,
+      "remaining": 29020588
+    },
+    "january_forecast": {
+      "month": "2027-01",
+      "cutoff": "2027-01-16",
+      "minimum": "2027-01-16",
+      "maximum": "2027-01-31",
+      "elapsed": 16,
+      "days": 31,
+      "observed": 59200000,
+      "available": true,
+      "categories": [
+        {
+          "category": "Supermercado",
+          "observed": 17600000,
+          "projected": 34294118
+        },
+        {
+          "category": "Ocio",
+          "observed": 19800000,
+          "projected": 29316176
+        },
+        {
+          "category": "Servicios",
+          "observed": 9000000,
+          "projected": 17536765
+        },
+        {
+          "category": "Delivery",
+          "observed": 6800000,
+          "projected": 13250000
+        },
+        {
+          "category": "Transporte",
+          "observed": 3600000,
+          "projected": 7014706
+        },
+        {
+          "category": "Salud",
+          "observed": 2400000,
+          "projected": 4676471
+        }
+      ],
+      "complete": false,
+      "projected": 106088236,
+      "remaining": 46888236
+    },
+    "anomalies": {
+      "flags": [
+        {
+          "day": "2027-01-16",
+          "description": "Compra entradas concierto",
+          "category": "Ocio",
+          "cents": 15000000,
+          "typical": 1300000,
+          "ratio": 11.538461538461538,
+          "score": -0.042342921564926916,
+          "method": "Isolation Forest"
+        }
+      ],
+      "eligible": 25,
+      "total": 25,
+      "reference_count": 72,
+      "categories": 6
+    },
+    "expected_anomaly_detected": true,
+    "false_alerts_in_demo": 0,
+    "personalized": [
+      {
+        "category": "Delivery",
+        "kind": "budget",
+        "priority": 0,
+        "heading": "Revisar el presupuesto aprobado",
+        "spent": 6500000,
+        "limit": 7680000,
+        "projected": 10816563,
+        "excess": 3136563
+      },
+      {
+        "category": "Supermercado",
+        "kind": "history",
+        "priority": 2,
+        "heading": "Revisar el aumento previsto",
+        "spent": 17200000,
+        "projected": 28622291,
+        "baseline": 18250000,
+        "periods": 2,
+        "accepted_before": false
+      },
+      {
+        "category": "Servicios",
+        "kind": "history",
+        "priority": 2,
+        "heading": "Revisar el aumento previsto",
+        "spent": 8800000,
+        "projected": 14643963,
+        "baseline": 8400000,
+        "periods": 2,
+        "accepted_before": false
+      },
+      {
+        "category": "Transporte",
+        "kind": "history",
+        "priority": 2,
+        "heading": "Revisar el aumento previsto",
+        "spent": 3800000,
+        "projected": 6323529,
+        "baseline": 3800000,
+        "periods": 2,
+        "accepted_before": false
+      },
+      {
+        "category": "Salud",
+        "kind": "history",
+        "priority": 2,
+        "heading": "Revisar el aumento previsto",
+        "spent": 2200000,
+        "projected": 3660991,
+        "baseline": 2400000,
+        "periods": 2,
+        "accepted_before": false
+      },
+      {
+        "category": "Ocio",
+        "kind": "preference",
+        "priority": 3,
+        "heading": "Respetar tu preferencia de presupuesto",
+        "spent": 5200000,
+        "previous_target": 4480000,
+        "decision_month": "2026-12"
+      }
+    ],
+    "forecast_validation": {
+      "cutoff": "2026-11-17",
+      "observed": 36375000,
+      "predicted": 59168812,
+      "actual": 48500000,
+      "absolute_error": 10668812,
+      "relative_error_percent": 21.997550515463917,
+      "daily_rate_baseline": 64191176,
+      "daily_rate_relative_error_percent": 32.352940206185565
+    }
+  },
+  "demo": {
+    "movements": 48,
+    "unknown_count": 0,
+    "total_cents": 91100000,
+    "proposals": [
+      {
+        "category": "Delivery",
+        "previous_month": "2026-10",
+        "current_month": "2026-11",
+        "target_month": "2026-12",
+        "previous": 6000000,
+        "current": 9600000,
+        "target": 7680000,
+        "savings": 1920000,
+        "growth": 60.0,
+        "confidence": 0.9180123138569434,
+        "manual_count": 0
+      },
+      {
+        "category": "Ocio",
+        "previous_month": "2026-10",
+        "current_month": "2026-11",
+        "target_month": "2026-12",
+        "previous": 4200000,
+        "current": 5600000,
+        "target": 4480000,
+        "savings": 1120000,
+        "growth": 33.333333333333336,
+        "confidence": 0.9081465206762601,
+        "manual_count": 0
+      }
+    ],
+    "comparison": [
+      {
+        "category": "Delivery",
+        "previous": 6000000,
+        "current": 9600000,
+        "delta": 3600000,
+        "growth": 60.0
+      },
+      {
+        "category": "Ocio",
+        "previous": 4200000,
+        "current": 5600000,
+        "delta": 1400000,
+        "growth": 33.333333333333336
+      },
+      {
+        "category": "Salud",
+        "previous": 2400000,
+        "current": 2400000,
+        "delta": 0,
+        "growth": 0.0
+      },
+      {
+        "category": "Servicios",
+        "previous": 8000000,
+        "current": 8800000,
+        "delta": 800000,
+        "growth": 10.0
+      },
+      {
+        "category": "Supermercado",
+        "previous": 18000000,
+        "current": 18500000,
+        "delta": 500000,
+        "growth": 2.7777777777777777
+      },
+      {
+        "category": "Transporte",
+        "previous": 4000000,
+        "current": 3600000,
+        "delta": -400000,
+        "growth": -10.0
+      }
+    ]
+  }
+}

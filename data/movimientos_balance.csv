@@ -1,0 +1,27 @@
+fecha,descripcion,importe,tipo
+2027-02-01,Sueldo mensual,600000.00,ingreso
+2027-02-10,Ingreso adicional,50000.00,ingreso
+2027-02-03,Pizza delivery La Plaza,20000.00,egreso
+2027-02-08,Pedido hamburguesa a domicilio,20000.00,egreso
+2027-02-13,Sushi delivery Norte,20000.00,egreso
+2027-02-18,Envío comida rápida,20000.00,egreso
+2027-02-03,Supermercado Los Pinos,40000.00,egreso
+2027-02-08,Compra almacén Central,40000.00,egreso
+2027-02-13,Mercado verduras y frutas,40000.00,egreso
+2027-02-18,Supermercado alimentos,40000.00,egreso
+2027-02-03,Viaje taxi Centro,10000.00,egreso
+2027-02-08,Recarga tarjeta transporte,10000.00,egreso
+2027-02-13,Pasaje colectivo urbano,10000.00,egreso
+2027-02-18,Viaje tren Sur,10000.00,egreso
+2027-02-03,Factura electricidad hogar,21250.00,egreso
+2027-02-08,Pago internet Fibra,21250.00,egreso
+2027-02-13,Factura gas mensual,21250.00,egreso
+2027-02-18,Servicio agua potable,21250.00,egreso
+2027-02-03,Entrada cine Plaza,8750.00,egreso
+2027-02-08,Suscripción streaming video,8750.00,egreso
+2027-02-13,Entrada teatro,8750.00,egreso
+2027-02-18,Compra entradas concierto,8750.00,egreso
+2027-02-03,Farmacia medicamento,5000.00,egreso
+2027-02-08,Consulta médica clínica,5000.00,egreso
+2027-02-13,Análisis laboratorio salud,5000.00,egreso
+2027-02-18,Farmacia remedios,5000.00,egreso

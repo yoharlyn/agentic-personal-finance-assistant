@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Gestión de presupuestos · Asistente Financiero Agéntico{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Gestión de presupuestos</h1><p class="lead">Definí límites mensuales, modificá los importes y consultá su historial.</p></div>
+<section class="card"><h2>Crear presupuesto</h2>
+  <form class="tool-form budget-editor" method="post" action="{{ url_for('budget_management') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action" value="create">
+    <label>Mes<input type="month" name="month" value="{{ default_month }}" required></label>
+    <label>Categoría<select name="category">{% for category in categories %}<option>{{ category }}</option>{% endfor %}</select></label>
+    <label>Límite en ARS<input type="number" name="amount" min="0.01" max="100000000" step="0.01" placeholder="50000" required></label>
+    <button>Crear presupuesto</button>
+  </form>
+</section>
+<section class="tracking-section"><div class="section-heading"><h2>Presupuestos vigentes</h2><span class="subtle">{{ budgets|length }} guardados</span></div>
+  {% if budgets %}<div class="budget-grid">{% for item in budgets %}<article class="card budget-card {{ item.status }}">
+    <div class="section-heading"><div><h3>{{ item.category }}</h3><span class="subtle">{{ item.month }} · {{ 'Aprobación de IA' if item.source == 'accepted' else 'Manual' }}</span></div><span class="budget-state {{ item.status }}">{{ {'no-data':'Sin datos','ok':'Dentro del límite','near':'Cerca del límite','reached':'Límite alcanzado','exceeded':'Límite superado'}[item.status] }}</span></div>
+    <div class="budget-numbers"><div><span>Límite vigente</span><strong>{{ item.cents|money }}</strong></div><div><span>Gastado</span><strong>{{ item.spent|money }}</strong></div></div>
+    {% if item.percent is not none %}<div class="budget-progress"><progress max="100" value="{{ [item.percent,100]|min }}" aria-label="Consumo"></progress><strong>{{ '%.1f'|format(item.percent) }} %</strong></div>{% endif %}
+    <details class="budget-manage"><summary>Editar o eliminar</summary><form class="edit-budget" method="post" action="{{ url_for('budget_management') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="month" value="{{ item.month }}"><input type="hidden" name="category" value="{{ item.category }}"><input type="hidden" name="revision" value="{{ item.revision }}"><input type="hidden" name="action" value="edit">
+      <label>Nuevo límite en ARS<input type="number" name="amount" min="0.01" max="100000000" step="0.01" value="{{ '%.2f'|format(item.cents/100) }}" required></label><button class="secondary">Guardar cambios</button>
+    </form><form class="delete-budget" method="post" action="{{ url_for('budget_management') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="month" value="{{ item.month }}"><input type="hidden" name="category" value="{{ item.category }}"><input type="hidden" name="revision" value="{{ item.revision }}"><input type="hidden" name="action" value="delete">
+      <label><input type="checkbox" name="confirm" value="1" required> Confirmo eliminar este límite</label><button class="danger-button">Eliminar presupuesto</button>
+    </form></details>
+  </article>{% endfor %}</div>{% else %}<div class="card"><p class="empty">Creá un límite manual o aceptá una recomendación de presupuesto.</p></div>{% endif %}
+</section>
+<section class="card"><h2>Historial de cambios</h2>{% if events %}<div class="table-wrap"><table><thead><tr><th>Mes</th><th>Categoría</th><th>Acción</th><th>Anterior</th><th>Nuevo</th><th>Fecha UTC</th></tr></thead><tbody>{% for event in events %}<tr><td>{{ event.month }}</td><td>{{ event.category }}</td><td>{{ {'create':'Creado','edit':'Editado','delete':'Eliminado','accepted':'Aprobado'}[event.action] }}</td><td>{{ event.old_cents|money if event.old_cents is not none else '—' }}</td><td>{{ event.new_cents|money if event.new_cents is not none else '—' }}</td><td>{{ event.created_at[:19]|replace('T',' ') }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">Todavía no hay cambios registrados.</p>{% endif %}</section>
+{% endblock %}

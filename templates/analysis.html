@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Análisis de gastos · Asistente Financiero Agéntico{% endblock %}
+{% block content %}
+<div class="analysis-actions"><a class="back" href="{{ url_for('home', _anchor='cargar') }}">← Importar otro archivo</a><form method="post" action="{{ url_for('analyze_upload') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="secondary small-button" name="demo" value="followup">Cargar ejemplo de diciembre</button><button class="secondary small-button" name="demo" value="advanced">Cargar ejemplo de enero</button><button class="secondary small-button" name="demo" value="balance">Cargar ejemplo con ingresos</button></form></div>
+<div class="section-heading page-heading"><div><p class="eyebrow">Resumen del análisis</p><h1>Tu presupuesto, en perspectiva</h1><p class="lead">{% if result.months|length >= 2 %}Comparación de {{ result.months[-2] }} y {{ result.months[-1] }} según los movimientos disponibles.{% else %}Movimientos de {{ result.months[0] }}.{% endif %}</p></div></div>
+{% if inactive_months %}<div class="notice">Estás viendo un análisis anterior para {{ inactive_months|join(", ") }}. El dashboard y los presupuestos usan los últimos archivos importados para esos meses.</div>{% endif %}
+<div class="stats"><div class="card stat"><span>Gasto total del archivo</span><strong>{{ result.total|money }}</strong></div><div class="card stat"><span>Movimientos analizados</span><strong>{{ result.rows|length }}</strong></div><div class="card stat"><span>Sin clasificar</span><strong>{{ result.unknown_count }}</strong></div></div>
+<nav class="section-links" aria-label="Secciones del análisis"><a href="#presupuesto">Presupuestos y alertas</a><a href="#dashboard">Dashboard</a><a href="#inteligencia">Inteligencia financiera</a><a href="#ahorros">Metas de ahorro</a><a href="#recomendaciones">Recomendaciones</a><a href="#movimientos">Movimientos</a></nav>
+{% include 'tracking.html' %}
+{% include 'dashboard.html' %}
+{% include 'insights.html' %}
+{% include 'savings.html' %}
+<section class="card"><div class="section-heading"><h2>Comparación por categoría del archivo</h2><span class="subtle">ARS · datos simulados</span></div>
+{% if result.comparison %}
+<div class="table-wrap"><table><thead><tr><th>Categoría</th><th class="numeric">{{ result.months[-2] }}</th><th class="numeric">{{ result.months[-1] }}</th><th class="numeric">Variación</th></tr></thead><tbody>
+{% for row in result.comparison %}<tr><td>{{ row.category }}</td><td class="numeric">{{ row.previous|money }}</td><td class="numeric strong">{{ row.current|money }}</td><td class="numeric"><span class="change {{ 'up' if row.delta > 0 else 'down' }}">{% if row.growth is none %}Sin base{% else %}{{ '%+.1f'|format(row.growth) }} %{% endif %}</span></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="empty">Cargá movimientos de dos meses en un archivo para habilitar la comparación y las propuestas.</p>{% endif %}</section>
+<section class="recommendations" id="recomendaciones"><div class="section-heading"><h2>Recomendaciones del asistente</h2><span class="subtle">{{ result.proposals|length }} propuestas</span></div><p class="muted">Generadas cuando un gasto crece al menos 20 % y $ 1.000 entre meses consecutivos del archivo. Cada límite requiere una decisión explícita.</p>
+{% for item in result.proposals %}
+<article class="card proposal">
+  <div class="section-heading"><div><p class="eyebrow">{{ item.category }}</p><h3>Reducir el gasto de {{ item.category|lower }}</h3></div><span class="badge pending">{{ item.target_month }}</span></div>
+  <p>Pasó de <strong>{{ item.previous|money }}</strong> a <strong>{{ item.current|money }}</strong> ({{ '%+.1f'|format(item.growth) }} %). El objetivo acerca el gasto al período previo, con una reducción máxima del 20 %.</p>
+  <div class="proposal-stats"><div><span>Límite sugerido</span><strong>{{ item.target|money }}</strong></div><div><span>Reducción estimada</span><strong>{{ item.savings|money }}</strong></div><div><span>Confianza media de clasificación IA</span><strong>{{ '%.1f'|format(item.confidence * 100) ~ ' %' if item.confidence is not none else 'Revisión manual' }}</strong>{% if item.manual_count|default(0) %}<small>{{ item.manual_count }} movimientos corregidos excluidos del promedio</small>{% endif %}</div></div>
+  {% if item.category in decisions %}
+    {% set previous = decisions[item.category] %}
+    <div class="notice {{ 'success' if previous.decision == 'accepted' else '' }}">
+      {% if previous.decision == 'accepted' %}Límite guardado mediante tu aprobación en el momento de decidir. Importe de la decisión original: {{ previous.proposal.target|money }}.{% else %}Propuesta rechazada. Importe de la decisión original: {{ previous.proposal.target|money }}.{% endif %}
+      {% if previous.proposal.target != item.target %}<br>La recomendación se recalculó a partir de las correcciones. La decisión anterior conserva su importe.{% endif %}
+    </div>
+  {% else %}
+  <form method="post" action="{{ url_for('decision', batch=batch) }}" class="form-actions"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="revision" value="{{ result.revision|default(0) }}"><input type="hidden" name="category" value="{{ item.category }}"><button name="decision" value="accepted">Aceptar y guardar límite</button><button class="secondary" name="decision" value="rejected">Rechazar</button></form>
+  {% endif %}
+</article>
+{% else %}<div class="card"><p class="empty">No se detectaron aumentos elegibles con la información disponible.</p></div>{% endfor %}
+</section>
+<section class="card" id="movimientos">
+  <div class="section-heading"><h2>Detalle de clasificación</h2><span class="subtle">{{ result.rows|length }} movimientos · {{ result.corrected_count|default(0) }} corregidos</span></div>
+  <p class="muted">Las predicciones por debajo del {{ '%.0f'|format(threshold*100) }} % se marcan sin clasificar. Podés corregir la categoría de cualquier movimiento. Los cambios recalculan el análisis y conservan las decisiones de presupuesto ya registradas.</p>
+  <div class="table-wrap detail"><table><thead><tr><th>Fecha</th><th>Descripción</th><th>Tipo</th><th>Categoría vigente</th><th class="numeric">Importe</th><th class="numeric">Confianza IA</th><th>Corregir categoría</th></tr></thead><tbody>
+  {% for row in result.rows %}
+  {% set original = row.model_category|default(row.category) %}
+  <tr id="movimiento-{{ loop.index0 }}"><td>{{ row.day }}</td><td class="description">{{ row.description }}</td><td>{{ 'Ingreso' if row.kind|default('egreso') == 'ingreso' else 'Egreso' }}</td><td>{{ row.category }}{% if original != row.category %}<span class="manual-badge">Manual</span><small class="original-category">IA: {{ original }}</small>{% endif %}</td><td class="numeric">{{ row.cents|money }}</td><td class="numeric">{{ ('%.1f'|format(row.confidence * 100) ~ ' %') if row.confidence is not none else '—' }}</td>
+  <td>{% if row.kind|default('egreso') == 'egreso' %}<form class="correction-form" method="post" action="{{ url_for('correction', batch=batch) }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="revision" value="{{ result.revision|default(0) }}"><input type="hidden" name="row_index" value="{{ loop.index0 }}">
+    <select name="category" aria-label="Categoría de {{ row.description }} ({{ row.day }})">{% for category in categories %}<option value="{{ category }}" {% if category == row.category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select>
+    <button type="submit" class="secondary small-button">Guardar</button>
+  </form>{% else %}<span class="subtle">Ingreso registrado</span>{% endif %}</td></tr>
+  {% endfor %}</tbody></table></div>
+</section>
+{% include 'history.html' %}
+{% endblock %}

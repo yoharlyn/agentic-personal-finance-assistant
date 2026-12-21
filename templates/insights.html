@@ -1,0 +1,49 @@
+<section class="insights-section" id="inteligencia">
+  <div class="section-heading"><div><h2>Inteligencia financiera</h2><p class="muted">Análisis predictivo y recomendaciones para {{ dashboard.month or 'el período seleccionado' }}.</p></div>{% if dashboard.month %}<a href="#dashboard" class="subtle">Cambiar período</a>{% endif %}</div>
+  {% if dashboard.month %}
+  <article class="card forecast-card" id="pronostico">
+    <div class="section-heading forecast-heading">
+      <div><h3>Proyección al cierre del mes</h3><span class="subtle">Regresión lineal de gastos acumulados</span></div>
+      <form class="month-filter" method="get" action="{{ request.path }}#pronostico">
+        <input type="hidden" name="month" value="{{ dashboard.month }}">
+        <label for="cutoff">Datos hasta</label><input type="date" id="cutoff" name="cutoff" min="{{ forecast.minimum }}" max="{{ forecast.maximum }}" value="{{ forecast.cutoff }}"><button class="secondary small-button">Calcular</button>
+      </form>
+    </div>
+    {% if forecast.available %}
+    <div class="forecast-metrics"><div><span>Gasto observado</span><strong>{{ forecast.observed|money }}</strong></div><div><span>{{ 'Total observado al cierre' if forecast.complete else 'Gasto estimado al cierre' }}</span><strong>{{ forecast.projected|money }}</strong></div><div><span>Gasto adicional estimado</span><strong>{{ forecast.remaining|money }}</strong></div></div>
+    {% if not forecast.complete %}
+    <div class="forecast-timeline"><span>Día {{ forecast.elapsed }} de {{ forecast.days }}</span><div class="forecast-track"><span class="actual-segment" style="width: {{ 100 * forecast.observed / forecast.projected }}%"></span></div><div class="forecast-legend"><span><i></i> Observado</span><span><i></i> Estimado</span></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Categoría</th><th class="numeric">Observado</th><th class="numeric">Estimado al cierre</th></tr></thead><tbody>{% for item in forecast.categories %}<tr><td>{{ item.category }}</td><td class="numeric">{{ item.observed|money }}</td><td class="numeric strong">{{ item.projected|money }}</td></tr>{% endfor %}</tbody></table></div>
+    <p class="subtle forecast-note">La estimación usa la tendencia del gasto acumulado hasta la fecha de corte y supone que los movimientos disponibles cubren desde el inicio del mes. Puede variar con nuevos datos.</p>
+    {% else %}<p class="subtle forecast-note">La fecha de corte corresponde al último día del mes y se muestran únicamente los movimientos importados.</p>{% endif %}
+    {% else %}<p class="empty">{{ forecast.reason }}</p>{% endif %}
+  </article>
+  <article class="card anomalies-card" id="anomalias">
+    <div class="section-heading"><div><h3>Gastos inusuales</h3><span class="subtle">Isolation Forest y regla de importes extremos</span></div><span class="insight-count">{{ anomalies.flags|length }} {{ "detectado" if anomalies.flags|length == 1 else "detectados" }}</span></div>
+    {% if anomalies.eligible %}
+    <p class="muted">Se evaluaron {{ anomalies.eligible }} de {{ anomalies.total }} movimientos usando {{ anomalies.reference_count }} gastos de referencia de hasta seis meses anteriores.</p>
+    {% if anomalies.flags %}
+    <div class="anomaly-list">{% for item in anomalies.flags %}
+      <div class="anomaly-row"><div class="anomaly-icon" aria-hidden="true">!</div><div class="anomaly-description"><strong>{{ item.description }}</strong><small>{{ item.day }} · {{ item.category }} · {{ item.method }}</small><p>Importe {{ '%.1f'|format(item.ratio)|replace('.', ',') }} veces la mediana histórica de la categoría ({{ item.typical|money }}).</p></div><strong class="anomaly-amount">{{ item.cents|money }}</strong></div>
+    {% endfor %}</div>
+    <p class="subtle">Estos movimientos merecen revisión. La detección identifica importes atípicos con relación al historial.</p>
+    {% else %}<p class="empty">No se detectaron importes inusualmente altos entre los movimientos evaluables.</p>{% endif %}
+    {% else %}<p class="empty">Se necesitan al menos 8 movimientos históricos anteriores de una categoría para evaluar nuevos gastos. Cargá octubre, noviembre, diciembre y enero para probar la detección.</p>{% endif %}
+  </article>
+  <article class="card" id="personalizadas">
+    <div class="section-heading"><h3>Recomendaciones personalizadas</h3><span class="subtle">{{ personalized|length }} sugerencias</span></div>
+    <p class="muted">Se adaptan a tus gastos anteriores, proyecciones y decisiones de presupuesto.</p>
+    {% if personalized %}
+    <div class="personalized-list">{% for item in personalized %}
+    <article class="personalized-item {{ item.kind }}">
+      <div class="section-heading"><div><span class="subtle">{{ item.category }}</span><h3>{{ item.heading }}</h3></div>{% if item.kind == 'budget' %}<span class="budget-state near">Revisar</span>{% elif item.kind == 'preference' %}<span class="budget-state no-data">Tu decisión</span>{% endif %}</div>
+      {% if item.kind == 'budget' %}<p>Tu límite aprobado es <strong>{{ item.limit|money }}</strong> y gastaste {{ item.spent|money }}. {% if item.projected is not none %}La proyección de cierre es {{ item.projected|money }}, con un posible exceso de <strong>{{ item.excess|money }}</strong>.{% endif %} Revisá los próximos gastos de la categoría.</p><a href="#presupuesto">Consultar presupuesto</a>
+      {% elif item.kind == 'preference' %}<p>Anteriormente rechazaste un límite de {{ item.previous_target|money }} para {{ item.decision_month }}. El gasto actual es {{ item.spent|money }}. Podés seguir su evolución según tus preferencias.</p><a href="#dashboard">Ver evolución</a>
+      {% elif item.kind == 'history' %}<p>El gasto estimado es <strong>{{ item.projected|money }}</strong>, frente a un promedio importado de {{ item.baseline|money }} en {{ item.periods }} meses anteriores. {% if item.accepted_before %}Ya aceptaste una meta para esta categoría anteriormente. {% endif %}Revisá si hay gastos que puedas ajustar.</p><a href="#dashboard">Consultar distribución</a>
+      {% else %}<p>Gastaste {{ item.spent|money }} de tu límite de {{ item.limit|money }}. Seguí revisando el consumo al incorporar nuevos movimientos.</p><a href="#presupuesto">Consultar presupuesto</a>{% endif %}
+    </article>{% endfor %}</div>
+    <p class="subtle forecast-note">Las recomendaciones son orientativas. Los promedios históricos usan los registros importados y los meses pueden estar incompletos.</p>
+    {% else %}<p class="empty">Importá más meses de gastos y registrá tus decisiones para personalizar las sugerencias.</p>{% endif %}
+  </article>
+  {% else %}<div class="card"><p class="empty">Importá tus gastos para obtener proyecciones, detecciones y recomendaciones.</p></div>{% endif %}
+</section>

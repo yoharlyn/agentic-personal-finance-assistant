@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Asistente Financiero Agéntico{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar"><div class="shell nav"><a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">a</span><span>Asistente Financiero Agéntico<small>Finanzas personales</small></span></a><span class="environment"><i></i> Entorno simulado</span></div></header>
+<nav class="shell product-nav" aria-label="Herramientas"><a href="{{ url_for('home') }}" {% if request.endpoint in ['home','show_analysis'] %}aria-current="page"{% endif %}>Inicio</a><a href="{{ url_for('assistant') }}" {% if request.endpoint == 'assistant' %}aria-current="page"{% endif %}>Asistente</a><a href="{{ url_for('budgets') }}" {% if request.endpoint == 'budgets' %}aria-current="page"{% endif %}>Presupuestos</a><a href="{{ url_for('simulator') }}" {% if request.endpoint == 'simulator' %}aria-current="page"{% endif %}>Simulador</a><a href="{{ url_for('movements_page') }}" {% if request.endpoint == 'movements_page' %}aria-current="page"{% endif %}>Movimientos</a></nav>
+<main class="shell">
+  {% for type, message in get_flashed_messages(with_categories=true) %}<div class="notice {{ type }}" role="status">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="shell footer">Proyecto académico · IA aplicada a FinTech · CEIA FIUBA</footer>
+</body>
+</html>

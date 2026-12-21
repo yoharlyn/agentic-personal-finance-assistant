@@ -1,0 +1,20 @@
+<section class="card" id="historial">
+  <details>
+    <summary><strong>Historial de decisiones</strong> <span class="subtle">({{ audit|length }})</span></summary>
+    {% if audit %}
+    <div class="table-wrap"><table><thead><tr><th>Categoría</th><th>Mes objetivo</th><th>Límite propuesto</th><th>Decisión</th><th>Fecha UTC</th></tr></thead><tbody>
+    {% for item in audit %}<tr><td>{{ item.category }}</td><td>{{ item.proposal.target_month }}</td><td>{{ item.proposal.target|money }}</td><td><span class="badge {{ item.decision }}">{{ 'Aceptada' if item.decision == 'accepted' else 'Rechazada' }}</span></td><td>{{ item.decided_at[:19]|replace('T',' ') }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="empty">Todavía no hay decisiones.</p>{% endif %}
+  </details>
+</section>
+<section class="card">
+  <details>
+    <summary><strong>Historial de correcciones</strong> <span class="subtle">({{ corrections|length }})</span></summary>
+    {% if corrections %}
+    <div class="table-wrap"><table><thead><tr><th>Movimiento</th><th>Anterior</th><th>Corregido</th><th>Fecha UTC</th></tr></thead><tbody>
+    {% for item in corrections %}<tr><td class="description"><a href="{{ url_for('show_analysis', batch=item.batch, _anchor='movimiento-' ~ item.row_index) }}">{{ item.description }}</a></td><td>{{ item.old_category }}</td><td>{{ item.new_category }}</td><td>{{ item.corrected_at[:19]|replace('T',' ') }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="empty">Todavía no hay correcciones manuales.</p>{% endif %}
+  </details>
+</section>

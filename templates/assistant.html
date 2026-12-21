@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Asistente conversacional · Asistente Financiero Agéntico{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Asistente conversacional</h1><p class="lead">Consultá tus finanzas en español. Las respuestas se calculan localmente sobre los datos importados.</p></div>
+<section class="card conversation-card" id="conversacion">
+  <div class="section-heading"><h2>Conversación</h2><span class="subtle">Consultas de solo lectura</span></div>
+  <div class="chat-thread" aria-label="Historial de conversación">
+    {% if exchanges %}{% for item in exchanges %}<article class="chat-message user-message"><span>Vos</span><p>{{ item.question }}</p></article><article class="chat-message assistant-message"><span>Asistente</span><p>{{ item.answer }}</p></article>{% endfor %}
+    {% else %}<article class="chat-message assistant-message"><span>Asistente</span><p>¿Qué querés saber sobre tus gastos, ingresos, presupuestos o metas de ahorro? También podés simular cómo cambiaría tu presupuesto.</p></article>{% endif %}
+  </div>
+  <form class="chat-form" method="post" action="{{ url_for('ask_assistant') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="token" value="{{ chat_token }}">
+    {% if months %}<label>Período de referencia<select name="month">{% for item in months %}<option {% if item == month %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>{% endif %}
+    <label for="question">Tu pregunta</label><div class="chat-input"><input id="question" name="question" placeholder="¿Cuánto gasté en delivery este mes?" maxlength="400" required><button>Enviar</button></div>
+  </form>
+</section>
+<section class="card query-examples"><h2>Preguntas que podés hacer</h2><ul><li>¿Cuánto gasté en supermercado en noviembre?</li><li>¿Cuál es mi balance en febrero?</li><li>¿Cuánto queda disponible del presupuesto de delivery?</li><li>¿Cuánto ahorraría si reduzco delivery un 20 %?</li><li>¿Cuál es mi proyección al cierre del mes?</li><li>¿Hay gastos inusuales en enero?</li><li>¿Cómo van mis metas de ahorro?</li></ul><p class="subtle">El asistente reconoce los temas indicados y permite continuaciones como «¿y en noviembre?». Para acciones de edición, usá los formularios de la aplicación.</p></section>
+{% endblock %}

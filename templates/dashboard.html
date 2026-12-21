@@ -1,0 +1,64 @@
+<section class="dashboard-section" id="dashboard">
+  <div class="section-heading dashboard-heading">
+    <div>
+      <h2>Dashboard financiero</h2>
+      <p class="muted">Historial mensual de los últimos archivos importados.</p>
+    </div>
+    {% if dashboard.months %}
+    <form method="get" action="{{ request.path }}#dashboard" class="month-filter">
+      <label for="dashboard-month">Período</label>
+      <select id="dashboard-month" name="month">
+        {% for month in dashboard.months|reverse %}
+        <option value="{{ month }}" {% if month == dashboard.month %}selected{% endif %}>{{ month }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="secondary small-button">Ver mes</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if dashboard.month %}
+  <div class="section-heading"><h3>Balance mensual</h3><div class="report-links"><a class="secondary-link" href="{{ url_for('report', filetype='pdf', month=dashboard.month) }}">Descargar PDF</a><a class="secondary-link" href="{{ url_for('report', filetype='xlsx', month=dashboard.month) }}">Descargar Excel</a></div></div>
+  <div class="cashflow-grid">
+    <article class="card stat"><span>Ingresos registrados</span><strong>{{ dashboard.cashflow.income|money }}</strong></article>
+    <article class="card stat"><span>Egresos del mes</span><strong>{{ dashboard.cashflow.expenses|money }}</strong></article>
+    <article class="card stat"><span>Balance (ingresos − egresos)</span><strong class="{{ 'negative' if dashboard.cashflow.balance is not none and dashboard.cashflow.balance < 0 else '' }}">{{ dashboard.cashflow.balance|money }}</strong></article>
+    <article class="card stat"><span>Capacidad potencial de ahorro</span><strong>{{ dashboard.cashflow.savings_capacity|money }}</strong>{% if dashboard.cashflow.savings_rate is not none %}<small>{{ '%.1f'|format(dashboard.cashflow.savings_rate)|replace('.', ',') }} % de ingresos</small>{% endif %}</article>
+  </div>
+  {% if dashboard.cashflow.income is none %}<p class="subtle">Este archivo registra egresos únicamente. Cargá un CSV con el campo tipo para calcular ingresos y balance.</p>{% endif %}
+  <div class="overview-stats">
+    <article class="card stat overview-total"><span>Gasto del mes</span><strong>{{ dashboard.total|money }}</strong></article>
+    <article class="card stat"><span>Movimientos</span><strong>{{ dashboard.count }}</strong></article>
+    <article class="card stat"><span>Sin clasificar</span><strong>{{ dashboard.unknown_count }}</strong></article>
+    <article class="card stat"><span>Corregidos</span><strong>{{ dashboard.corrected_count }}</strong></article>
+  </div>
+  <div class="chart-grid">
+    <article class="card chart-card">
+      <div class="section-heading"><h3>Distribución de gastos</h3><span class="subtle">{{ dashboard.month }}</span></div>
+      <div class="category-chart">
+        {% for item in dashboard.distribution %}
+        <div class="category-row">
+          <div class="chart-label"><span>{{ item.category }}</span><strong>{{ item.cents|money }} <small>{{ '%.1f'|format(item.share)|replace('.', ',') }} %</small></strong></div>
+          <div class="chart-track" role="img" aria-label="{{ item.category }}: {{ '%.1f'|format(item.share) }} por ciento"><span style="width: {{ item.share }}%"></span></div>
+        </div>
+        {% endfor %}
+      </div>
+    </article>
+    <article class="card chart-card">
+      <div class="section-heading"><h3>Evolución mensual</h3><span class="subtle">Hasta 12 meses</span></div>
+      <p class="subtle">Elegí un mes del gráfico para ver su distribución.</p>
+      <div class="trend-chart" aria-label="Gráfico de gastos por mes">
+        {% for point in dashboard.trend %}
+        <a class="trend-point {% if point.month == dashboard.month %}selected{% endif %}" href="{{ request.path }}?month={{ point.month }}#dashboard" {% if point.month == dashboard.month %}aria-current="true"{% endif %} title="{{ point.month }}: {{ point.total|money }}">
+          <span class="trend-amount">{{ point.total|money }}</span>
+          <span class="trend-bar-area"><span class="trend-bar" style="height: {{ point.height }}%"></span></span>
+          <span class="trend-month">{{ point.month }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </article>
+  </div>
+  <p class="subtle snapshot-explainer">Las cifras corresponden al último CSV cargado para cada mes y pueden representar un período parcial. <a href="{{ url_for('show_analysis', batch=dashboard.batch, _anchor='movimientos') }}">Ver movimientos de {{ dashboard.month }}</a>.</p>
+  {% else %}
+  <div class="card"><p class="empty">Cargá un CSV para visualizar la distribución y evolución de los gastos.</p></div>
+  {% endif %}
+</section>
